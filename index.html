@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostService — Список поштових відправлень</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; margin: 0; padding: 30px; }
+        .wrap { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h1 { font-size: 22px; color: #0f172a; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; font-weight: 600; color: #475569; }
+        .btn-edit { background: #0284c7; color: white; padding: 6px 14px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 600; }
+        .btn-edit:hover { background: #0369a1; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Реєстр поштових відправлень — PostService</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>№ Відправлення</th>
+                    <th>Відправник</th>
+                    <th>Отримувач</th>
+                    <th>Статус</th>
+                    <th>Дія</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>#10542</td>
+                    <td>Белощук Максим Володимирович</td>
+                    <td>м. Рівне, вул. Соборна, 10</td>
+                    <td><span style="background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:10px; font-size:12px; font-weight:bold;">В обробці</span></td>
+                    <td><a href="edit.html" class="btn-edit">Редагувати</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

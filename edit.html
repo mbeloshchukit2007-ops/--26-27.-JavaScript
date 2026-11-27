@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostService — Редагування поштового відправлення</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background-color: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
+        
+        /* Шапка сайту */
+        .site-header { background: #0f172a; color: white; padding: 14px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header-wrap { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #38bdf8; }
+        .logo span.badge-beta { font-size: 11px; background: #0284c7; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+        .nav-links a { color: #94a3b8; text-decoration: none; margin-left: 20px; font-size: 14px; font-weight: 500; }
+        .nav-links a.active, .nav-links a:hover { color: #ffffff; }
+
+        /* Контейнер сторінки */
+        .main-container { max-width: 900px; margin: 30px auto; padding: 0 15px; }
+        .card { background: #ffffff; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05); padding: 32px; border: 1px solid #e2e8f0; }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 16px; margin-bottom: 24px; }
+        .page-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+        .shipment-badge { background: #fef3c7; color: #92400e; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; border: 1px solid #fde68a; }
+
+        /* Системні сповіщення */
+        .alert { padding: 14px 18px; border-radius: 6px; margin-bottom: 24px; font-size: 14px; display: none; font-weight: 500; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .alert.show { display: block; }
+
+        /* Секції форми */
+        .form-section { margin-bottom: 26px; }
+        .section-title { font-size: 16px; font-weight: 700; color: #334155; margin-bottom: 16px; border-left: 4px solid #0284c7; padding-left: 10px; }
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-size: 13.5px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        .form-control { width: 100%; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; color: #0f172a; background: #ffffff; transition: border-color 0.15s, box-shadow 0.15s; }
+        .form-control:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+        
+        /* Підсвічування невалідного стану */
+        .form-control.is-invalid { border-color: #ef4444 !important; background-color: #fffaf0; }
+        .error-feedback { color: #dc2626; font-size: 12px; margin-top: 5px; font-weight: 600; display: none; }
+        .error-feedback.show { display: block; }
+
+        .form-row { display: flex; gap: 16px; }
+        .col { flex: 1; }
+
+        /* Кнопки */
+        .form-actions { display: flex; gap: 14px; border-top: 1px solid #e2e8f0; padding-top: 24px; margin-top: 10px; }
+        .btn { padding: 11px 26px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+        .btn-primary { background: #0284c7; color: white; }
+        .btn-primary:hover { background: #0369a1; }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-secondary:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+    <!-- Заголовок сайту -->
+    <header class="site-header">
+        <div class="header-wrap">
+            <div class="logo">
+                📦 PostService <span class="badge-beta">v2.4</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html">Список відправлень</a>
+                <a href="#" class="active">Редагування</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="card">
+            
+            <div class="page-header">
+                <h1 id="pageTitleText" class="page-title">Редагування поштового відправлення</h1>
+                <span id="shipmentBadge" class="shipment-badge">В обробці #10542</span>
+            </div>
+
+            <!-- Блок системного статусу -->
+            <div id="statusAlert" class="alert"></div>
+
+            <form id="postingForm" novalidate>
+                <input type="hidden" id="postingId" value="10542">
+
+                <!-- 1. Контактна інформація -->
+                <div class="form-section">
+                    <h2 class="section-title">Інформація про контрагентів</h2>
+
+                    <div class="form-group">
+                        <label for="fromInput">Відправник (ПІБ або адреса):</label>
+                        <input type="text" id="fromInput" class="form-control" value="Белощук Максим Володимирович">
+                        <div class="error-feedback" id="fromInputError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toInput">Отримувач (ПІБ або адреса):</label>
+                        <input type="text" id="toInput" class="form-control" value="м. Рівне, вул. Соборна, 10, відділення №1">
+                        <div class="error-feedback" id="toInputError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contentInput">Опис вкладення:</label>
+                        <textarea id="contentInput" class="form-control" rows="2">Комплект комп'ютерних комплектуючих та документи</textarea>
+                        <div class="error-feedback" id="contentInputError"></div>
+                    </div>
+                </div>
+
+                <!-- 2. Параметри відправлення -->
+                <div class="form-section">
+                    <h2 class="section-title">Параметри посилки та вартість</h2>
+
+                    <div class="form-group">
+                        <label for="deliveryTypeSelect">Тип доставки:</label>
+                        <select id="deliveryTypeSelect" class="form-control">
+                            <option value="">-- Оберіть тип доставки --</option>
+                            <option value="1" selected>Стандарт (відділення - відділення)</option>
+                            <option value="2">Експрес доставка</option>
+                            <option value="3">Кур'єрська доставка до дверей</option>
+                        </select>
+                        <div class="error-feedback" id="deliveryTypeSelectError"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <label for="weightInput">Вага (кг):</label>
+                            <input type="number" step="0.01" id="weightInput" class="form-control" value="1.25">
+                            <div class="error-feedback" id="weightInputError"></div>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="widthInput">Ширина (см):</label>
+                            <input type="number" step="0.1" id="widthInput" class="form-control" value="25.0">
+                            <div class="error-feedback" id="widthInputError"></div>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="heightInput">Висота (см):</label>
+                            <input type="number" step="0.1" id="heightInput" class="form-control" value="12.0">
+                            <div class="error-feedback" id="heightInputError"></div>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="depthInput">Довжина (см):</label>
+                            <input type="number" step="0.1" id="depthInput" class="form-control" value="35.0">
+                            <div class="error-feedback" id="depthInputError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <label for="valueInput">Оголошена вартість (грн):</label>
+                            <input type="number" step="1" id="valueInput" class="form-control" value="450.00">
+                            <div class="error-feedback" id="valueInputError"></div>
+                        </div>
+
+                        <div class="form-group col">
+                            <label for="priceInput">Вартість доставки (грн):</label>
+                            <input type="number" step="0.5" id="priceInput" class="form-control" value="85.00">
+                            <div class="error-feedback" id="priceInputError"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки керування -->
+                <div class="form-actions">
+                    <button type="button" id="btnSave" class="btn btn-primary">Зберегти</button>
+                    <button type="button" id="btnCancel" class="btn btn-secondary">Скасувати</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('postingForm');
+            const postingIdInput = document.getElementById('postingId');
+            const fromInput = document.getElementById('fromInput');
+            const toInput = document.getElementById('toInput');
+            const contentInput = document.getElementById('contentInput');
+            const deliveryTypeSelect = document.getElementById('deliveryTypeSelect');
+            const weightInput = document.getElementById('weightInput');
+            const widthInput = document.getElementById('widthInput');
+            const heightInput = document.getElementById('heightInput');
+            const depthInput = document.getElementById('depthInput');
+            const valueInput = document.getElementById('valueInput');
+            const priceInput = document.getElementById('priceInput');
+
+            const btnSave = document.getElementById('btnSave');
+            const btnCancel = document.getElementById('btnCancel');
+            const statusAlert = document.getElementById('statusAlert');
+
+            const formFields = [
+                fromInput, toInput, contentInput, deliveryTypeSelect,
+                weightInput, widthInput, heightInput, depthInput,
+                valueInput, priceInput
+            ];
+
+            function validateField(field) {
+                const val = field.value.trim();
+                switch (field.id) {
+                    case 'fromInput':
+                        if (val.length === 0) return { isValid: false, message: 'Поле відправника не може бути порожнім.' };
+                        if (val.length < 3) return { isValid: false, message: 'Введіть щонайменше 3 символи.' };
+                        break;
+                    case 'toInput':
+                        if (val.length === 0) return { isValid: false, message: 'Поле отримувача не може бути порожнім.' };
+                        if (val.length < 3) return { isValid: false, message: 'Введіть щонайменше 3 символи.' };
+                        break;
+                    case 'contentInput':
+                        if (val.length === 0) return { isValid: false, message: 'Вкажіть опис вкладення.' };
+                        break;
+                    case 'deliveryTypeSelect':
+                        if (val === '' || val === '0') return { isValid: false, message: 'Оберіть тип доставки зі списку.' };
+                        break;
+                    case 'weightInput':
+                        const weight = parseFloat(val);
+                        if (val === '' || isNaN(weight) || weight <= 0) return { isValid: false, message: 'Вага повинна бути більшою за 0 кг.' };
+                        break;
+                    case 'widthInput':
+                    case 'heightInput':
+                    case 'depthInput':
+                        const dim = parseFloat(val);
+                        if (val === '' || isNaN(dim) || dim <= 0) return { isValid: false, message: 'Розмір повинен бути більшим за 0 см.' };
+                        break;
+                    case 'valueInput':
+                        const valCost = parseFloat(val);
+                        if (val === '' || isNaN(valCost) || valCost < 0) return { isValid: false, message: 'Оголошена вартість не може бути від’ємною.' };
+                        break;
+                    case 'priceInput':
+                        const price = parseFloat(val);
+                        if (val === '' || isNaN(price) || price <= 0) return { isValid: false, message: 'Вартість доставки має бути більшою за 0 грн.' };
+                        break;
+                }
+                return { isValid: true, message: '' };
+            }
+
+            function showFieldError(field, message) {
+                field.classList.add('is-invalid');
+                const errDiv = document.getElementById(field.id + 'Error');
+                if (errDiv) {
+                    errDiv.textContent = message;
+                    errDiv.classList.add('show');
+                }
+            }
+
+            function clearFieldError(field) {
+                field.classList.remove('is-invalid');
+                const errDiv = document.getElementById(field.id + 'Error');
+                if (errDiv) {
+                    errDiv.textContent = '';
+                    errDiv.classList.remove('show');
+                }
+            }
+
+            // Обробники 'change' та 'input'
+            formFields.forEach(field => {
+                if (!field) return;
+
+                field.addEventListener('change', () => {
+                    const validation = validateField(field);
+                    if (!validation.isValid) {
+                        showFieldError(field, validation.message);
+                    } else {
+                        clearFieldError(field);
+                    }
+                });
+
+                field.addEventListener('input', () => {
+                    clearFieldError(field);
+                });
+            });
+
+            // Обробник 'click' на кнопці Скасувати
+            btnCancel.addEventListener('click', () => {
+                window.location.href = 'index.html';
+            });
+
+            // Обробник 'click' на кнопці Зберегти
+            btnSave.addEventListener('click', () => {
+                let isFormValid = true;
+                formFields.forEach(field => {
+                    const validation = validateField(field);
+                    if (!validation.isValid) {
+                        showFieldError(field, validation.message);
+                        isFormValid = false;
+                    } else {
+                        clearFieldError(field);
+                    }
+                });
+
+                if (!isFormValid) {
+                    showAlert('Форма містить помилки. Будь ласка, перевірте виділені поля перед збереженням.', 'danger');
+                    return;
+                }
+
+                showAlert('Відправлення №' + postingIdInput.value + ' успішно валідовано та збережено на сервері PostService (Статус: 200 OK)!', 'success');
+            });
+
+            function showAlert(text, type) {
+                statusAlert.className = 'alert alert-' + type + ' show';
+                statusAlert.textContent = text;
+                statusAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    </script>
+</body>
+</html>
